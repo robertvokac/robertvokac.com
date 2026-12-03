@@ -1,1442 +1,365 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Robert Vokáč | C++ Software Engineer</title>
-<meta content="Robert Vokáč — C++ software engineer building 3D tooling (Mesh Craft), cross-platform frameworks, platform abstraction layers, and compatibility layers over SDL3/OpenGL." name="description"/>
-<link href="favicon.png" rel="icon" type="image/png"/>
-<link href="https://robertvokac.com/" hreflang="en" rel="alternate"/>
-<link href="https://robertvokac.com/indexcz.html" hreflang="cs" rel="alternate"/>
-<script>
-    (function () {
-        var m = document.cookie.match(/(?:^|;\s*)lang=([a-z]+)/);
-        if (m && m[1] === 'cz') {
-            location.replace('indexcz.html');
-        }
-    })();
-</script>
-<style>
-        :root {
-            --bg: #f3f4f6;
-            --surface: #ffffff;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --navy: #0c2238;
-            --navy-2: #102a45;
-            --line: #d7dce3;
-            --line-dark: #2f455d;
-            --accent: #2d8fcb;
-            --accent-dark: #216d9a;
-            --shadow: 0 14px 28px rgba(0, 0, 0, 0.05);
-            --shadow-strong: 0 22px 50px rgba(12, 34, 56, 0.12);
-            --max: 1120px;
-            --radius: 18px;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            margin: 0;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: var(--text);
-            background: var(--bg);
-            line-height: 1.6;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover {
-            color: var(--accent-dark);
-            text-decoration: underline;
-        }
-
-        img {
-            display: block;
-            max-width: 100%;
-        }
-
-        code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.94em;
-        }
-
-        .container {
-            width: min(calc(100% - 32px), var(--max));
-            margin: 0 auto;
-        }
-
-        .site-header {
-            background: var(--navy);
-            color: #fff;
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        }
-
-        .header-inner {
-            min-height: 84px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .brand-badge {
-            width: 54px;
-            height: 54px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #2f9ed7, #1f6e9b);
-            color: #e9f7ff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            font-weight: 800;
-            letter-spacing: -0.04em;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-        }
-
-        .brand-text strong {
-            display: block;
-            font-size: 1.1rem;
-            letter-spacing: -0.02em;
-            margin-bottom: 2px;
-        }
-
-        .brand-text span {
-            color: rgba(255, 255, 255, 0.72);
-            font-size: 0.94rem;
-        }
-
-        .nav {
-            display: flex;
-            gap: 28px;
-            flex-wrap: wrap;
-        }
-
-        .nav a {
-            color: rgba(255, 255, 255, 0.84);
-            font-size: 0.93rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-        }
-
-        .nav a:hover {
-            color: #fff;
-            text-decoration: none;
-        }
-
-        .lang-flags {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .lang-flags a,
-        .lang-flags .active {
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .lang-flags a {
-            opacity: 0.4;
-            transition: opacity 0.15s ease;
-        }
-
-        .lang-flags a:hover {
-            opacity: 1;
-        }
-
-        .lang-flags svg {
-            display: block;
-            border-radius: 2px;
-        }
-
-        .hero {
-            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
-            color: #fff;
-            padding: 64px 0 56px;
-        }
-
-        .hero-panel {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 28px;
-            padding: 42px 36px;
-            box-shadow: var(--shadow-strong);
-            text-align: center;
-        }
-
-        .hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            min-height: 34px;
-            padding: 0 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #d9edf8;
-            font-size: 0.86rem;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            margin-bottom: 18px;
-        }
-
-        .hero h1 {
-            margin: 0 0 16px;
-            font-size: clamp(2.3rem, 4.7vw, 4rem);
-            line-height: 1.08;
-            letter-spacing: -0.045em;
-        }
-
-        .hero p {
-            max-width: 820px;
-            margin: 0 auto 20px;
-            color: rgba(255, 255, 255, 0.84);
-            font-size: 1.13rem;
-        }
-
-        .hero-highlights {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 0 0 28px;
-        }
-
-        .hero-highlights span {
-            display: inline-flex;
-            align-items: center;
-            min-height: 38px;
-            padding: 0 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #f7fbff;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        .hero-video, .project-video {
-            margin: 24px auto;
-            max-width: 860px;
-        }
-
-        .project-video {
-            max-width: 780px;
-            margin-left: 0;
-        }
-
-        .video-frame {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-            box-shadow: var(--shadow-strong);
-        }
-
-        .project-video .video-frame {
-            border-color: rgba(255, 255, 255, 0.18);
-        }
-
-        .video-frame iframe {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-
-        .video-caption {
-            margin: 8px 0 0;
-            color: rgba(255, 255, 255, 0.78);
-            font-size: 0.92rem;
-            text-align: center;
-        }
-
-        .project-video .video-caption {
-            text-align: left;
-        }
-
-        .cta-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .hero .cta-row {
-            justify-content: center;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 46px;
-            padding: 0 18px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: #fff;
-            color: var(--text);
-            font-weight: 800;
-            text-decoration: none;
-            box-shadow: var(--shadow);
-            transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .btn:hover {
-            text-decoration: none;
-            transform: translateY(-1px);
-        }
-
-        .btn.primary {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-
-        .btn.primary:hover {
-            background: var(--accent-dark);
-            border-color: var(--accent-dark);
-            color: #fff;
-        }
-
-        .btn.dark {
-            background: transparent;
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.22);
-            box-shadow: none;
-        }
-
-        .btn.dark:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-        }
-
-        main {
-            padding-bottom: 24px;
-        }
-
-        section {
-            padding: 34px 0 52px;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 34px;
-        }
-
-        .section-title h2 {
-            margin: 0;
-            font-size: clamp(2rem, 4vw, 3rem);
-            line-height: 1.1;
-            letter-spacing: -0.04em;
-        }
-
-        .section-title::after {
-            content: "";
-            display: block;
-            width: 160px;
-            max-width: 40vw;
-            height: 4px;
-            margin: 14px auto 0;
-            background: var(--navy);
-        }
-
-        .intro-quote {
-            text-align: center;
-            margin: -6px auto 30px;
-            max-width: 900px;
-            font-size: clamp(1.05rem, 2vw, 1.5rem);
-            font-weight: 700;
-            color: #2a3340;
-            line-height: 1.35;
-        }
-
-        .about-grid {
-            display: grid;
-            grid-template-columns: 1.25fr 0.6fr;
-            gap: 36px;
-            align-items: start;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-        }
-
-        .about-main {
-            padding: 28px;
-        }
-
-        .about-main h3 {
-            margin: 28px 0 12px;
-            font-size: 1.45rem;
-            line-height: 1.2;
-            letter-spacing: -0.03em;
-        }
-
-        .about-main h3:first-child {
-            margin-top: 0;
-            font-size: 1.55rem;
-        }
-
-        .facts {
-            display: grid;
-            gap: 8px;
-            margin-bottom: 18px;
-            font-size: 1rem;
-            color: #45505d;
-        }
-
-        .facts strong {
-            color: #2b3440;
-        }
-
-        .facts a {
-            word-break: break-word;
-        }
-
-        .about-main p {
-            margin: 0 0 14px;
-            font-size: 1.03rem;
-            color: #4a5563;
-            max-width: 780px;
-        }
-
-        .about-side {
-            display: grid;
-            gap: 16px;
-        }
-
-        .portrait-frame {
-            padding: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .portrait-frame img {
-            width: auto;
-            max-width: 76%;
-            max-height: 210px;
-            object-fit: contain;
-            background: #f5f5f5;
-            border-radius: 12px;
-        }
-
-        .side-card {
-            padding: 18px 20px;
-        }
-
-        .side-card h4 {
-            margin: 0 0 10px;
-            font-size: 0.84rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        .side-card p {
-            margin: 0;
-            font-size: 1rem;
-            font-weight: 700;
-            color: #232d39;
-            line-height: 1.5;
-        }
-
-        .tab-nav {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            border-bottom: 1px solid var(--line);
-            margin-top: 28px;
-        }
-
-        .tab-button {
-            appearance: none;
-            border: 0;
-            background: transparent;
-            padding: 14px 18px 12px;
-            margin: 0;
-            color: #7a7f88;
-            font: inherit;
-            font-size: 0.92rem;
-            font-weight: 800;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-            border-bottom: 4px solid transparent;
-            cursor: pointer;
-        }
-
-        .tab-button.active {
-            color: #242c36;
-            border-bottom-color: var(--navy);
-        }
-
-        .tab-panel {
-            display: none;
-            padding: 24px 0 0;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
-
-        .bullets, .book-list, .edu-list, .course-list {
-            margin: 0;
-            padding-left: 22px;
-            color: #4d5663;
-            font-size: 1rem;
-        }
-
-        .bullets li, .book-list li, .course-list li {
-            margin-bottom: 10px;
-        }
-
-        .edu-item {
-            margin-bottom: 24px;
-            font-size: 1rem;
-            color: #4d5663;
-        }
-
-        .edu-item strong {
-            color: #26303b;
-        }
-
-        .muted-note {
-            color: #707784;
-            font-size: 0.95rem;
-            margin-bottom: 14px;
-        }
-
-        details summary {
-            cursor: pointer;
-            font-weight: 800;
-            color: #273240;
-            margin-bottom: 14px;
-        }
-
-        .book-columns {
-            columns: 2;
-            column-gap: 34px;
-        }
-
-        .book-columns li {
-            break-inside: avoid;
-        }
-
-        .tech-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .tech-card {
-            background: var(--surface);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            min-height: 176px;
-            padding: 22px;
-            text-align: center;
-            box-shadow: var(--shadow);
-        }
-
-        .tech-card h3 {
-            margin: 0 0 14px;
-            font-size: 1.12rem;
-            letter-spacing: -0.02em;
-        }
-
-        .tech-card p {
-            margin: 0;
-            color: var(--accent);
-            font-size: 0.98rem;
-            line-height: 1.8;
-        }
-
-        .project-filter {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
-
-        .filter-button {
-            appearance: none;
-            border: 0;
-            background: transparent;
-            color: #8b9098;
-            cursor: pointer;
-            font: inherit;
-            font-size: 1rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .filter-button.active {
-            color: #1e2024;
-        }
-
-        .project-list {
-            display: grid;
-            gap: 22px;
-        }
-
-        .project-card {
-            background: var(--navy);
-            color: #fff;
-            border: 1px solid var(--line-dark);
-            border-radius: 24px;
-            padding: 28px;
-            display: grid;
-            grid-template-columns: 190px 1fr;
-            gap: 28px;
-            align-items: start;
-            box-shadow: var(--shadow-strong);
-        }
-
-        .project-card[hidden] {
-            display: none;
-        }
-
-        .project-media {
-            width: 190px;
-            min-height: 132px;
-            border-radius: 20px;
-            background: #f7fbff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #10253a;
-            font-weight: 900;
-            font-size: 1.7rem;
-            line-height: 1.18;
-            letter-spacing: -0.05em;
-            text-align: center;
-            padding: 16px;
-            position: relative;
-        }
-
-        .project-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            display: inline-flex;
-            align-items: center;
-            min-height: 28px;
-            padding: 0 9px;
-            border-radius: 999px;
-            background: var(--accent);
-            color: #fff;
-            font-size: 0.74rem;
-            font-weight: 900;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        .project-content h3 {
-            margin: 0 0 6px;
-            font-size: 1.58rem;
-            letter-spacing: -0.03em;
-        }
-
-        .project-role {
-            margin: 0 0 10px;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 1rem;
-        }
-
-        .project-meta {
-            margin: 0 0 16px;
-            color: rgba(255, 255, 255, 0.86);
-            font-size: 0.98rem;
-            line-height: 1.65;
-        }
-
-        .project-content ul {
-            margin: 0 0 14px;
-            padding-left: 20px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1rem;
-            line-height: 1.58;
-        }
-
-        .project-content p {
-            margin: 0 0 14px;
-            color: rgba(255, 255, 255, 0.88);
-            font-size: 1rem;
-        }
-
-        .project-actions {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-            margin-top: 6px;
-        }
-
-        .project-actions a {
-            color: #7ac3ec;
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .project-actions a:hover {
-            color: #a9daf4;
-        }
-
-        .professional-card {
-            grid-template-columns: 1fr;
-            padding: 34px 38px;
-        }
-
-        .professional-card .project-content {
-            max-width: 980px;
-        }
-
-        .experience-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .experience-tags span {
-            display: inline-flex;
-            align-items: center;
-            min-height: 36px;
-            padding: 0 14px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            font-size: 0.92rem;
-            font-weight: 700;
-            border-radius: 999px;
-        }
-
-        .status-note {
-            display: inline-flex;
-            align-items: center;
-            min-height: 30px;
-            padding: 0 10px;
-            margin: 4px 0 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: rgba(255, 255, 255, 0.88);
-            font-size: 0.86rem;
-            font-weight: 800;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-        }
-
-        .footer {
-            margin-top: 18px;
-            border-top: 1px solid var(--line);
-            background: #eceff3;
-            padding: 34px 0 26px;
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 28px;
-            align-items: start;
-        }
-
-        .footer-contact h3 {
-            margin: 0 0 12px;
-            font-size: 1.15rem;
-            color: #33404d;
-        }
-
-        .footer-contact p {
-            margin: 0 0 8px;
-            color: #5f6875;
-            font-size: 0.98rem;
-            font-weight: 700;
-            line-height: 1.6;
-        }
-
-        .footer-contact a {
-            color: var(--accent);
-            font-weight: 700;
-        }
-
-        .footer-actions {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
-
-        .footer-pill {
-            min-width: 58px;
-            min-height: 50px;
-            padding: 0 18px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--navy);
-            color: #fff;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 1rem;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            transition: background 0.15s ease, transform 0.15s ease;
-        }
-
-        .footer-pill:hover {
-            color: #fff;
-            text-decoration: none;
-            background: var(--navy-2);
-            transform: translateY(-1px);
-        }
-
-        .footer-gpg {
-            margin-top: 22px;
-            padding-top: 16px;
-            border-top: 1px solid #d8dde5;
-            color: #6d7480;
-            font-size: 0.93rem;
-            display: grid;
-            gap: 6px;
-        }
-
-        .footer-gpg strong {
-            color: #4b5563;
-        }
-
-        .footer-gpg code {
-            font-family: inherit;
-            font-size: inherit;
-            color: inherit;
-        }
-
-        @media (max-width: 980px) {
-            .about-grid, .project-card, .tech-grid, .footer-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .project-card {
-                padding: 24px;
-            }
-
-            .project-media {
-                width: 100%;
-                min-height: 110px;
-                font-size: 1.55rem;
-            }
-
-            .footer-actions {
-                justify-content: flex-start;
-            }
-
-            .professional-card {
-                padding: 28px;
-            }
-        }
-
-        @media (max-width: 760px) {
-            .header-inner {
-                padding: 18px 0;
-                min-height: auto;
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .nav {
-                gap: 16px;
-            }
-
-            .hero {
-                padding: 42px 0 38px;
-            }
-
-            .hero-panel, .about-main {
-                padding: 24px 20px;
-            }
-
-            .tab-nav, .project-filter, .cta-row {
-                gap: 10px;
-            }
-
-            .tab-button {
-                padding: 12px 10px 10px;
-            }
-
-            .container {
-                width: min(calc(100% - 20px), var(--max));
-            }
-
-            .book-columns {
-                columns: 1;
-            }
-
-            .footer-pill {
-                width: 100%;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2b">
+  <title>Robert Vokáč | Software Developer</title>
+  <meta
+    name="description"
+    content="Personal website of Robert Vokáč, a software developer based in Prague, Czech Republic."
+  >
+  <link rel="canonical" href="https://robertvokac.com/">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Robert Vokáč | Software Developer">
+  <meta
+    property="og:description"
+    content="Personal website of Robert Vokáč, based in Prague, Czech Republic."
+  >
+  <meta property="og:url" content="https://robertvokac.com/">
+
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f5f7;
+      --surface: #ffffff;
+      --ink: #172231;
+      --muted: #647184;
+      --line: #e2e7ed;
+      --navy: #101c2b;
+      --accent: #287eaa;
+      --accent-hover: #1d6388;
+      --max-width: 860px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      min-height: 100%;
+      background: var(--page);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(40, 126, 170, 0.09), transparent 38rem),
+        var(--page);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible {
+      outline: 3px solid rgba(40, 126, 170, 0.35);
+      outline-offset: 4px;
+      border-radius: 3px;
+    }
+
+    .site-header {
+      width: 100%;
+      border-bottom: 1px solid rgba(226, 231, 237, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .header-inner,
+    .main-inner,
+    .footer-inner {
+      width: min(calc(100% - 40px), var(--max-width));
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: #fff;
+      background: var(--navy);
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+
+    .location {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 76px 0 90px;
+    }
+
+    .intro {
+      width: 100%;
+      padding: clamp(30px, 7vw, 66px);
+      border: 1px solid rgba(226, 231, 237, 0.95);
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 70px rgba(16, 28, 43, 0.07);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 23px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4a9b79;
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2.7rem, 8vw, 5rem);
+      font-weight: 780;
+      letter-spacing: -0.075em;
+      line-height: 1.02;
+    }
+
+    .role {
+      margin: 18px 0 0;
+      color: var(--accent);
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .summary {
+      max-width: 620px;
+      margin: 30px 0 0;
+      color: #485568;
+      font-size: clamp(1.03rem, 2.4vw, 1.15rem);
+    }
+
+    .update-note {
+      max-width: 620px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 37px;
+    }
+
+    .contact-link {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-weight: 700;
+      transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
+    }
+
+    .contact-link:hover {
+      transform: translateY(-1px);
+      border-color: #b8cbd8;
+      background: #f9fcfd;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .contact-link.primary {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .contact-link.primary:hover {
+      border-color: #203750;
+      background: #203750;
+      color: #fff;
+    }
+
+    .site-footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner,
+      .main-inner,
+      .footer-inner {
+        width: min(calc(100% - 28px), var(--max-width));
+      }
+
+      .header-inner {
+        min-height: 68px;
+      }
+
+      .location {
+        font-size: 0.82rem;
+        text-align: right;
+      }
+
+      main {
+        padding: 42px 0 56px;
+      }
+
+      .intro {
+        border-radius: 19px;
+      }
+
+      .contact {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .contact-link {
+        width: 100%;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        gap: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<header class="site-header">
-<div class="container header-inner">
-<div class="brand-wrap">
-<div class="brand-badge">RV</div>
-<div class="brand-text">
-<strong>Robert Vokáč</strong>
-<span>C++ Systems &amp; Compatibility Layers</span>
-</div>
-</div>
-<nav aria-label="Primary navigation" class="nav">
-<a href="#about">About</a>
-<a href="#technologies">Technologies</a>
-<a href="#projects">Projects</a>
-<a href="#contact">Contact</a>
-<span class="lang-flags"><span class="active" title="English"><svg height="15" viewbox="0 0 60 30" width="30" xmlns="http://www.w3.org/2000/svg"><clippath id="ukclip"><path d="M0,0 v30 h60 v-30 z"/></clippath><g clip-path="url(#ukclip)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg></span><a aria-label="Česká verze" href="indexcz.html" hreflang="cs" lang="cs" onclick="document.cookie='lang=cz;path=/;max-age=31536000'" title="Česká verze"><svg height="15" viewbox="0 0 6 4" width="22" xmlns="http://www.w3.org/2000/svg"><rect fill="#fff" height="2" width="6"/><rect fill="#d7141a" height="2" width="6" y="2"/><path d="M0 0l3 2-3 2z" fill="#11457e"/></svg></a></span>
-</nav>
-</div>
-</header>
-<section class="hero">
-<div class="container">
-<div class="hero-panel">
-<div class="hero-kicker">Modern C++ · Cross-Platform Systems · Compatibility Layers</div>
-<h1>C++ software engineer building cross-platform systems and compatibility layers</h1>
-<p>I design and implement 3D tools, C++ frameworks, platform abstraction layers, and compatibility systems that reproduce legacy API behavior without original dependencies. My work includes the Mesh Craft 3D scene editor and XNA-style, DirectDraw-style, and WinAPI-style layers over SDL3, OpenGL, and related technologies.</p>
-<div class="hero-highlights">
-<span>Modern C++20/23 systems development</span>
-<span>Windows · Linux · WebAssembly · Android</span>
-<span>SDL3 · OpenGL · CMake</span>
-<span>API compatibility and platform abstraction</span>
-</div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Robert Vokáč — home">
+        <span class="brand-mark" aria-hidden="true">RV</span>
+        <span>Robert Vokáč</span>
+      </a>
+      <span class="location">Prague, Czech Republic</span>
+    </div>
+  </header>
 
-<div class="cta-row"><a class="btn primary" href="https://github.com/openeggbert/cna" rel="noreferrer" target="_blank">View CNA</a>
-<a class="btn" href="https://libcna.com" rel="noreferrer" target="_blank">libcna.com</a>
-<a class="btn" href="https://speedyblupi.com" rel="noreferrer" target="_blank">Play live demos</a>
-<a class="btn" href="https://github.com/openeggbert/free-direct" rel="noreferrer" target="_blank">Free Direct</a>
-<a class="btn" href="https://github.com/openeggbert/free-api" rel="noreferrer" target="_blank">Free API</a>
-<a class="btn" href="https://github.com/robertvokac" rel="noreferrer" target="_blank">GitHub</a>
-<a class="btn" href="#projects">Technical demos</a>
-<a class="btn" download="" href="robert-vokac-cv-2026.pdf">Download CV</a>
-<a class="btn dark" href="mailto:robertvokac@robertvokac.com">Contact</a></div>
-</div>
-</div>
-</section>
-<main>
-<section id="about">
-<div class="container">
-<div class="section-title"><h2>About</h2></div>
-<p class="intro-quote">Modern C++ systems work focused on cross-platform frameworks, compatibility layers, and portable architecture validated through real applications.</p>
-<div class="about-grid">
-<div class="about-main card">
-<h3>C++ software engineer building cross-platform frameworks, compatibility layers, and native platform abstractions through public projects.</h3>
-<div class="facts">
-<div><strong>Experience:</strong> 9 years of professional software development experience</div>
-<div><strong>Work type:</strong> Employee</div>
-<div><strong>Work location:</strong> Prague · onsite or remote</div>
-<div><strong>Core stack:</strong> Modern C++, Linux, CMake, Git, SDL3, OpenGL, SQLite, system design</div>
-<div><strong>Current direction:</strong> C++ systems programming, API compatibility layers, cross-platform frameworks, tooling, and platform abstraction</div>
-<div><strong>Contact:</strong>
-<a href="mailto:robertvokac@robertvokac.com">robertvokac [at] robertvokac.com</a> ·
-                            <a href="https://github.com/robertvokac" rel="noreferrer" target="_blank">github.com/robertvokac</a>
-                            ·
-                            <a href="https://github.com/openeggbert" rel="noreferrer" target="_blank">github.com/openeggbert</a>
-</div>
-</div>
-<p>I build native C++ frameworks, platform layers, and compatibility systems. My work includes XNA-style, DirectDraw-style, and WinAPI-style API layers implemented over SDL3/OpenGL to run legacy applications without original dependencies.</p>
-<p>My flagship project is CNA, a C++ implementation of an XNA-style programming model used to port a real C# / XNA application to native C++ across Windows, Linux, WebAssembly, and Android; it is also my largest codebase. On top of CNA I build Mesh Craft, a C++23 3D scene editor for the MC3 format. I also build Free Direct + Free API, SDL3-backed compatibility layers for legacy DirectX 3 / WinAPI applications — with playable WebAssembly demos at <a href="https://speedyblupi.com" rel="noreferrer" target="_blank">speedyblupi.com</a>.</p>
-<p>I am looking for C++ roles focused on systems programming, cross-platform software, framework engineering, tooling, platform abstraction, or compatibility-layer development.</p>
-<div class="cta-row">
-<a class="btn primary" href="mailto:robertvokac@robertvokac.com">Email me</a>
-<a class="btn" href="https://github.com/robertvokac" rel="noreferrer" target="_blank">GitHub</a>
-<a class="btn" href="https://github.com/openeggbert" rel="noreferrer" target="_blank">OpenEggbert
-                            GitHub</a>
-<a class="btn" download="" href="robert-vokac-cv-2026.pdf">Download CV</a>
-</div>
-<div aria-label="About details tabs" class="tab-nav" role="tablist">
-<button class="tab-button active" data-tab="characteristics" type="button">Characteristics
-                        </button>
-<button class="tab-button" data-tab="current-focus" type="button">Current focus</button>
-<button class="tab-button" data-tab="education" type="button">Education</button>
-<button class="tab-button" data-tab="learning" type="button">Learning</button>
-<button class="tab-button" data-tab="books" type="button">Books</button>
-</div>
-<div class="tab-panel active" id="characteristics">
-<ul class="bullets">
-<li>Modern C++ development tied directly to substantial public codebases and long-term implementation.</li>
-<li>Strong preference for explicit design, maintainable internals, modular boundaries, and reusable abstractions.</li>
-<li>Systems-oriented thinking: ownership, lifecycle, extension points, resource management, and architectural clarity.</li>
-<li>Interested in cross-platform frameworks, compatibility layers, backend platforms, tooling, and infrastructure-style systems.</li>
-</ul>
-</div>
-<div class="tab-panel" id="current-focus">
-<ul class="bullets">
-<li>Developing <a href="https://github.com/openeggbert/cna" rel="noreferrer" target="_blank">CNA</a> as a cross-platform C++ framework implementing an XNA-style programming model for Windows, Linux, WebAssembly, and Android — with <a href="https://github.com/openeggbert/cna-samples" rel="noreferrer" target="_blank">CNA Samples</a> porting the official XNA sample collection.</li>
-<li>Developing <a href="https://github.com/openeggbert/mesh-craft" rel="noreferrer" target="_blank">Mesh Craft</a>, a C++23 3D scene editor for the MC3 format.</li>
-<li>Developing <a href="https://github.com/openeggbert/free-direct" rel="noreferrer" target="_blank">Free Direct</a> and <a href="https://github.com/openeggbert/free-api" rel="noreferrer" target="_blank">Free API</a> as SDL3-backed compatibility layers for legacy DirectX 3 / WinAPI applications, powering <a href="https://github.com/openeggbert/free-eggbert" rel="noreferrer" target="_blank">Free Eggbert</a> and the demos at <a href="https://speedyblupi.com" rel="noreferrer" target="_blank">speedyblupi.com</a>.</li>
-<li>Supporting framework work with <a href="https://github.com/openeggbert/easy-gl" rel="noreferrer" target="_blank">easy-gl</a>, <a href="https://github.com/openeggbert/meta-gl" rel="noreferrer" target="_blank">meta-gl</a>, and <a href="https://github.com/openeggbert/sharp-runtime" rel="noreferrer" target="_blank">sharp-runtime</a> (broad C#/.NET subset in native C++).</li>
-<li>Building <a href="https://github.com/openeggbert/mobile-eggbert" rel="noreferrer" target="_blank">Mobile Eggbert</a> and <a href="https://github.com/openeggbert/galaxy-eggbert" rel="noreferrer" target="_blank">Galaxy Eggbert</a> as real games validating the CNA stack.</li>
-</ul>
-</div>
-<div class="tab-panel" id="education">
-<div class="edu-list">
-<div class="edu-item"><strong>Czech University of Life Sciences Prague</strong><br/>BSc in
-                                Computer Science (2014–2017)
-                            </div>
-<div class="edu-item"><strong>Secondary Technical School Hořovice</strong><br/>Informatics
-                                in Economics (2008–2012)
-                            </div>
-</div>
-</div>
-<div class="tab-panel" id="learning">
-<ul class="course-list">
-<li>Self-directed long-term C++ curriculum built around books, implementation, and technical
-                                notes.
-                            </li>
-<li>Current study areas: modern C++, runtime architecture, rendering infrastructure, engine and tooling design, concurrency fundamentals, and reusable library design.
-                            </li>
-<li>Learning model: theory from books combined with real implementation in public
-                                repositories.
-                            </li>
-</ul>
-</div>
-<div class="tab-panel" id="books">
-<p class="muted-note">Selected books from my long-term C++ and software architecture study.</p>
-<details open="">
-<summary>Selected books</summary>
-<ul class="book-list book-columns">
-<li>Effective Modern C++</li>
-<li>C++ Software Design</li>
-<li>API Design for C++</li>
-<li>C++ Concurrency in Action</li>
-<li>C++ High Performance</li>
-<li>The C++ Programming Language</li>
-<li>C++ Templates</li>
-<li>Large-Scale C++ Software Design</li>
-<li>Embracing Modern C++ Safely</li>
-<li>C++ Core Guidelines Explained</li>
-</ul>
-</details>
-</div>
-</div>
-<aside class="about-side">
-<div class="portrait-frame card"><img alt="Photo of Robert Vokáč" src="photo-of-robert-vokac.jpg"/>
-</div>
-<div class="side-card card"><h4>Main focus</h4>
-<p>C++ systems, platform abstraction, and compatibility layers</p></div>
-<div class="side-card card"><h4>Key result</h4>
-<p>One C++ codebase targeting Windows, Linux, WebAssembly, and Android</p></div>
-<div class="side-card card"><h4>Flagship project</h4>
-<p>CNA — cross-platform C++ framework implementing an XNA-style API</p></div>
-<div class="side-card card"><h4>Supporting projects</h4>
-<p>Mesh Craft · CNA Samples · Sharp Runtime · Free Direct · Free API · Free Eggbert · Mobile Eggbert · Galaxy Eggbert · easy-gl · meta-gl</p></div>
-<div class="side-card card"><h4>Target roles</h4>
-<p>C++ systems, cross-platform development, tooling, and framework engineering</p></div>
-<div class="side-card card"><h4>English</h4>
-<p>B2 — technical documentation and team communication</p></div>
-</aside>
-</div>
-</div>
-</section>
-<section id="technologies">
-<div class="container">
-<div class="section-title"><h2>Technologies</h2></div>
-<p class="intro-quote">Modern C++ first, with cross-platform architecture, compatibility engineering, systems thinking, and framework design made visible through real code.</p>
-<div class="tech-grid">
-<article class="tech-card"><h3>Domains</h3>
-<p>Modern C++<br/>Cross-platform systems<br/>Compatibility layers<br/>Framework design<br/>Tooling development</p></article>
-<article class="tech-card"><h3>C++</h3>
-<p>C++20/23<br/>API design<br/>Ownership &amp; lifecycle<br/>Modular architecture<br/>Maintainable
-                        code</p></article>
-<article class="tech-card"><h3>Systems</h3>
-<p>Concurrency fundamentals<br/>Rendering infrastructure<br/>Backend platforms<br/>Cross-platform
-                        native development<br/>Performance awareness</p></article>
-<article class="tech-card"><h3>Tooling</h3>
-<p>CMake<br/>Git<br/>Linux<br/>GCC / Clang<br/>Bash</p></article>
-<article class="tech-card"><h3>Data &amp; Storage</h3>
-<p>SQLite<br/>Schema design<br/>Migrations<br/>REST APIs<br/>Practical persistence</p></article>
-<article class="tech-card"><h3>Engineering style</h3>
-<p>Readable APIs<br/>Explicit design<br/>Architecture-first thinking<br/>Testing mindset<br/>Long-term
-                        maintainability</p></article>
-</div>
-</div>
-</section>
-<section id="projects">
-<div class="container">
-<div class="section-title"><h2>Projects</h2></div>
-<p class="intro-quote">Public projects showing compatibility layers, cross-platform frameworks, and C++ systems design validated on real applications. Live WebAssembly builds and videos are listed as technical verification links inside relevant project cards.</p>
-<div aria-label="Project filters" class="project-filter" role="tablist">
-<button class="filter-button active" data-filter="all" type="button">All</button>
-<button class="filter-button" data-filter="core" type="button">Core projects</button>
-<button class="filter-button" data-filter="professional" type="button">Production</button>
-<button class="filter-button" data-filter="other" type="button">Other</button>
-</div>
-<div class="project-list">
-<article class="project-card" data-category="core">
-<div class="project-media"><span class="project-badge">Main</span>CNA<br/>SDL3</div>
-<div class="project-content">
-<h3>CNA</h3>
-<p class="project-role">Cross-platform C++ framework implementing an XNA-style API</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/cna" rel="noreferrer" target="_blank">github.com/openeggbert/cna</a> · Website: <a href="https://libcna.com" rel="noreferrer" target="_blank">libcna.com</a> · <a href="https://cna.openeggbert.com" rel="noreferrer" target="_blank">cna.openeggbert.com</a> · Stack: C++20, SDL3, CMake, OpenGL/easy-gl, Vulkan, WebGPU, Direct3D 9/11/12, Windows/Linux/WebAssembly/Android · ≈292.2k LOC</p>
-<ul>
-<li>XNA-style API in native C++ under <code>Microsoft::Xna::Framework</code>.</li>
-<li>Custom multi-platform cross-platform framework with rendering, input, audio surfaces, resource lifecycle, and
-                                backend abstraction.
-                            </li>
-<li>46 rendering backends spanning modern APIs (Vulkan, WebGPU, native Direct3D 9/10/11/12, SDL_GPU, Metal, Diligent Engine, Sokol), the full legacy DirectX line (DirectX 1–9, Wine/DXVK-verified), desktop and mobile OpenGL/OpenGL ES/OpenVG, and specialty targets (HTML Canvas, SVG, GDI, Glide, headless).</li>
-<li>Restructured into 15 independently buildable modules plus a renderer layer of ~40 backends, each with its own CMake target.</li>
-</ul>
+  <main>
+    <div class="main-inner">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Personal website</p>
+        <h1 id="page-title">Robert Vokáč</h1>
+        <p class="role">Software Developer</p>
 
-<ul><li>Native C++/SDL3 implementation replacing XNA / MonoGame dependencies.</li><li>Used to port a real C# / XNA application to C++.</li><li>Same C++ codebase builds for desktop, WebAssembly, and Android targets.</li></ul>
+        <p class="summary">
+          I am a software developer based in Prague, Czech Republic, with an
+          interest in C++, systems programming, and thoughtful software
+          engineering.
+        </p>
 
-<div class="project-actions">
-<a href="https://github.com/openeggbert/cna" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://libcna.com" rel="noreferrer" target="_blank">libcna.com</a>
-<a href="https://speedyblupi.com/SpeedyBlupi2013/" rel="noreferrer" target="_blank">WebAssembly demo (2D)</a>
-<a href="https://www.youtube.com/watch?v=TScL1L-dbHE" rel="noreferrer" target="_blank">Technical video demo</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media" style="overflow:hidden;padding:0;height:160px;"><span class="project-badge">Editor</span><img src="mesh_craft_screenshot.png" alt="Mesh Craft screenshot" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px;"></div>
-<div class="project-content">
-<h3>Mesh Craft</h3>
-<p class="project-role">3D scene editor and modeling application for the MC3 format</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/mesh-craft" rel="noreferrer" target="_blank">github.com/openeggbert/mesh-craft</a> · Website: <a href="https://meshcraft.openeggbert.com" rel="noreferrer" target="_blank">meshcraft.openeggbert.com</a> · Stack: C++23, CNA, sharp-runtime, Dear ImGui · Native <code>.mc3.xml</code> format compiled to glTF/GLB · ≈41.2k LOC</p>
-<ul>
-<li>3D modeler with primitive shapes (box, sphere, cylinder, cone, plane, torus, capsule, disk), CSG boolean operations (union, difference, intersection via Manifold), materials, PBR textures, and hierarchical groups.</li>
-<li>Animation support: position, rotation, scale, visibility, material color, and deform channels; reusable prefab/instance definitions, layers, tags, collision hints, fog and environment settings.</li>
-<li>Native <code>.mc3.xml</code> format: human-readable XML-based editable source compiled to glTF/GLB or binary MCB via included CLI tools (<code>mc3togltf</code>, <code>mc3tomcb</code>).</li>
-<li>Built on CNA + sharp-runtime; exercises the full C++ engine stack as a real editor application.</li>
-</ul>
-<p><strong>Status:</strong> Actively developed — full XML load/save roundtrip, all primitives, CSG booleans, extrude, keyframe animation, and glTF/GLB export working.</p>
-<div class="project-actions">
-<a href="https://github.com/openeggbert/mesh-craft" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://meshcraft.openeggbert.com" rel="noreferrer" target="_blank">meshcraft.openeggbert.com</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">XNA<br/>SAMPLES</div>
-<div class="project-content">
-<h3>CNA Samples</h3>
-<p class="project-role">C++ ports of the Microsoft XNA Game Studio 4.0 sample collection running on CNA</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/cna-samples" rel="noreferrer" target="_blank">github.com/openeggbert/cna-samples</a> · Stack: C++23, CNA, sharp-runtime, CMake · ≈48.0k LOC</p>
-<ul>
-<li>C++ ports of the official Microsoft XNA Game Studio 4.0 samples (Platformer, HoneycombRush, NinjAcademy, card games, and more), running on the CNA framework.</li>
-<li>A continuously growing compatibility test bed proving CNA's API coverage on real XNA-era code.</li>
-</ul>
-<p><strong>Status:</strong> Migration in progress · Web demos coming soon.</p>
-<div class="project-actions"><a href="https://github.com/openeggbert/cna-samples" rel="noreferrer" target="_blank">Repository</a></div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">CPP<br/>.NET</div>
-<div class="project-content">
-<h3>Sharp Runtime</h3>
-<p class="project-role">C++ reimplementation of a broad C#/.NET runtime subset — <code>System::*</code> API in native C++</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/sharp-runtime" rel="noreferrer" target="_blank">github.com/openeggbert/sharp-runtime</a> · Website: <a href="https://sharpruntime.openeggbert.com" rel="noreferrer" target="_blank">sharpruntime.openeggbert.com</a>
-                            · Stack: C++20/23, CMake · Broad .NET coverage: System::* namespaces, events, delegates, exceptions, collections · ≈78.9k LOC</p>
-<ul>
-<li>Implements a broad subset of .NET/C# types under <code>System::*</code> namespaces in idiomatic, modern C++ — familiar API design for C# developers.</li>
-<li>Covers exceptions, events, delegates, collections, and other system-level building blocks; tracks implementation status per class (Todo / Stub / Partial / Implemented / Verified).</li>
-<li>Foundation layer for CNA, Mesh Craft, and Galaxy Eggbert; not a CLR — a practical native subset designed for real cross-platform use.</li>
-</ul>
-<div class="project-actions"><a href="https://github.com/openeggbert/sharp-runtime" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://sharpruntime.openeggbert.com" rel="noreferrer" target="_blank">sharpruntime.openeggbert.com</a></div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">DX3<br/>CPP</div>
-<div class="project-content">
-<h3>Free Direct</h3>
-<p class="project-role">DirectX 3 / DirectDraw compatibility layer implemented in modern C++</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/free-direct" rel="noreferrer" target="_blank">github.com/openeggbert/free-direct</a> · Website: <a href="https://freedirect.openeggbert.com" rel="noreferrer" target="_blank">freedirect.openeggbert.com</a>
-                            · Stack: C++20, SDL3, DirectDraw subset, DirectSound subset · ≈4.3k LOC</p>
-<ul>
-<li>Reimplements a narrow DirectDraw / DirectSound subset over SDL3.</li>
-<li>Implements CPU surface model, blitting, color keys, palette support, locking, and
-                                presentation.
-                            </li>
-<li>Designed as a replacement for original DirectX 3 SDK dependencies in selected legacy
-                                applications.
-                            </li>
-</ul>
+        <p class="update-note">
+          I am currently refreshing this website and focusing on independent
+          C++ development. I will publish project details here when the work
+          is ready.
+        </p>
 
-<ul><li>Used together with Free API for selected legacy DirectX 3 / WinAPI compatibility work.</li><li>Designed for legacy graphics behavior reproduction without original SDK dependencies.</li></ul>
+        <nav class="contact" aria-label="Contact and profiles">
+          <a class="contact-link primary" href="mailto:robertvokac@robertvokac.com">
+            Get in touch
+          </a>
+          <a
+            class="contact-link"
+            href="https://cz.linkedin.com/in/robert-vok%C3%A1%C4%8D-081170381/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+          <a
+            class="contact-link"
+            href="https://github.com/robertvokac"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </section>
+    </div>
+  </main>
 
-
-<div class="project-actions">
-<a href="https://github.com/openeggbert/free-direct" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://freedirect.openeggbert.com" rel="noreferrer" target="_blank">freedirect.openeggbert.com</a>
-<a href="https://speedyblupi.com/SpeedyEggbert2/" rel="noreferrer" target="_blank">WebAssembly compatibility demo</a>
-<a href="https://speedyblupi.com/PlanetBlupi/" rel="noreferrer" target="_blank">Additional compatibility demo</a>
-<a href="https://www.youtube.com/watch?v=Tl3vNrqgtbo" rel="noreferrer" target="_blank">Technical video demo</a>
-<a href="https://www.youtube.com/watch?v=wjKz9HTINbg" rel="noreferrer" target="_blank">Compatibility debugging video</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">WIN<br/>API</div>
-<div class="project-content">
-<h3>Free API</h3>
-<p class="project-role">WinAPI-style compatibility layer implemented in C++</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/free-api" rel="noreferrer" target="_blank">github.com/openeggbert/free-api</a> · Website: <a href="https://freeapi.openeggbert.com" rel="noreferrer" target="_blank">freeapi.openeggbert.com</a>
-                            · Stack: C++20, SDL3, WinAPI-style headers, message loop, timers, MCI/MIDI · ≈4.5k LOC</p>
-<ul>
-<li>Implements WinAPI-like windowing, message loop, input translation, timers, and selected
-                                multimedia APIs.
-                            </li>
-<li>SDL3-backed implementation for cross-platform execution without Microsoft Windows.</li>
-<li>Works together with Free Direct as the system/runtime side of legacy application
-                                compatibility.
-                            </li>
-</ul>
-
-<ul><li>Works together with Free Direct as the system/platform side of legacy application compatibility.</li><li>Covers windowing, input, timers, message loop behavior, and selected multimedia APIs.</li></ul>
-<!--                        <div class="project-video">-->
-<!--                            <div class="video-frame">-->
-<!--                                <iframe src="https://www.youtube.com/embed/VIDEO_ID_FREE_API_DEMO"-->
-<!--                                        title="Free API / Free Direct legacy application demo"-->
-<!--                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"-->
-<!--                                        allowfullscreen></iframe>-->
-<!--                            </div>-->
-<!--                            <p class="video-caption">Optional demo placeholder: replace-->
-<!--                                <code>VIDEO_ID_FREE_API_DEMO</code> or remove this block.</p></div>-->
-<div class="project-actions">
-<a href="https://github.com/openeggbert/free-api" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://freeapi.openeggbert.com" rel="noreferrer" target="_blank">freeapi.openeggbert.com</a>
-<a href="https://speedyblupi.com/SpeedyEggbert2/" rel="noreferrer" target="_blank">WebAssembly compatibility demo</a>
-<a href="https://speedyblupi.com/PlanetBlupi/" rel="noreferrer" target="_blank">Additional compatibility demo</a>
-<a href="https://www.youtube.com/watch?v=Tl3vNrqgtbo" rel="noreferrer" target="_blank">Technical video demo</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">FREE<br/>EGGBERT</div>
-<div class="project-content">
-<h3>Free Eggbert</h3>
-<p class="project-role">Reverse-engineered reconstruction of Speedy Eggbert 2, made portable via SDL3</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/free-eggbert" rel="noreferrer" target="_blank">github.com/openeggbert/free-eggbert</a> · Website: <a href="https://freeeggbert.openeggbert.com" rel="noreferrer" target="_blank">freeeggbert.openeggbert.com</a> · Stack: C++, Free API, Free Direct, SDL3, Emscripten · ≈28.1k LOC</p>
-<ul>
-<li>Game-preservation project: buildable reconstruction of the 1998–2001 game Speedy Eggbert 2, reverse-engineered from original binaries (Ghidra, IDA, ILSpy) and cross-referenced against the official Planet Blupi sources.</li>
-<li>Runs on Free API + Free Direct instead of Windows/DirectX 3 — portable to Linux, the web, and beyond.</li>
-<li>Emscripten web build with IndexedDB save persistence.</li>
-</ul>
-<p><strong>Status:</strong> Work in progress — partially playable.</p>
-<div class="project-actions">
-<a href="https://github.com/openeggbert/free-eggbert" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://freeeggbert.openeggbert.com" rel="noreferrer" target="_blank">freeeggbert.openeggbert.com</a>
-<a href="https://speedyblupi.com/SpeedyEggbert2/" rel="noreferrer" target="_blank">WebAssembly demo (partial)</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">MOBILE<br/>EGGBERT</div>
-<div class="project-content">
-<h3>Mobile Eggbert</h3>
-<p class="project-role">C++ port of Speedy Blupi (2013 Windows Phone XNA game) running on CNA</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/mobile-eggbert" rel="noreferrer" target="_blank">github.com/openeggbert/mobile-eggbert</a> · Website: <a href="https://mobileeggbert.openeggbert.com" rel="noreferrer" target="_blank">mobileeggbert.openeggbert.com</a> · Stack: C++, CNA, SDL3, Emscripten · ≈20.5k LOC</p>
-<ul>
-<li>Migration chain: original C# XNA 4.0 → ILSpy decompilation → MonoGame → native C++ on CNA.</li>
-<li>Playable on desktop and in the browser; web build persists saves via IndexedDB.</li>
-<li>The canonical playable C++ version and reference implementation for Galaxy Eggbert.</li>
-</ul>
-<div class="project-actions">
-<a href="https://github.com/openeggbert/mobile-eggbert" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://mobileeggbert.openeggbert.com" rel="noreferrer" target="_blank">mobileeggbert.openeggbert.com</a>
-<a href="https://speedyblupi.com/SpeedyBlupi2013/" rel="noreferrer" target="_blank">Play in browser (WebAssembly)</a>
-</div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">GALAXY<br/>EGGBERT</div>
-<div class="project-content">
-<h3>Galaxy Eggbert</h3>
-<p class="project-role">3D remake of Speedy Blupi built on the CNA engine stack</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/galaxy-eggbert" rel="noreferrer" target="_blank">github.com/openeggbert/galaxy-eggbert</a> · Website: <a href="https://galaxyeggbert.openeggbert.com" rel="noreferrer" target="_blank">galaxyeggbert.openeggbert.com</a>
-                            · Stack: C++23, CNA, SDL3, easy-gl · Targets: Linux, Windows, WebAssembly, Android · ≈18.5k LOC</p>
-<ul>
-<li>3D game built on the full CNA stack — validates the framework as a real cross-platform game runtime.</li>
-<li>Targets Linux, Windows, WebAssembly, and Android from a single C++ codebase; rendering backends: SDL_RENDERER and easy-gl.</li>
-<li>Custom world format and game content pipeline.</li>
-</ul>
-<div class="project-actions"><a href="https://github.com/openeggbert/galaxy-eggbert" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://galaxyeggbert.openeggbert.com" rel="noreferrer" target="_blank">galaxyeggbert.openeggbert.com</a></div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">EASY<br/>GL</div>
-<div class="project-content">
-<h3>easy-gl</h3>
-<p class="project-role">Toolkit-independent C++20 OpenGL/OpenGL ES wrapper used by CNA as graphics backend</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/easy-gl" rel="noreferrer" target="_blank">github.com/openeggbert/easy-gl</a> · Website: <a href="https://easygl.openeggbert.com" rel="noreferrer" target="_blank">easygl.openeggbert.com</a> · Stack:
-                            C++20, OpenGL/OpenGL ES, CMake · No windowing lock-in; host owns GL context lifecycle · ≈3.6k LOC</p>
-<ul>
-<li>Toolkit-independent wrapper over OpenGL and OpenGL ES — no windowing or context creation in the library.</li>
-<li>Host application owns window, GL context, and swap; easy-gl owns all OpenGL interaction.</li>
-<li>Built on top of meta-gl (low-level type-safe function loader) and used by CNA as its OpenGL rendering backend.</li>
-</ul>
-<div class="project-actions"><a href="https://github.com/openeggbert/easy-gl" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://easygl.openeggbert.com" rel="noreferrer" target="_blank">easygl.openeggbert.com</a></div>
-</div>
-</article>
-<article class="project-card" data-category="core">
-<div class="project-media">META<br/>GL</div>
-<div class="project-content">
-<h3>meta-gl</h3>
-<p class="project-role">Low-level, type-safe C++23 OpenGL ES 2.0+ function loader and wrapper</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/meta-gl" rel="noreferrer" target="_blank">github.com/openeggbert/meta-gl</a> · Website: <a href="https://metagl.openeggbert.com" rel="noreferrer" target="_blank">metagl.openeggbert.com</a> · Stack:
-                            C++23, OpenGL ES 2.0+, CMake · Foundation layer used by easy-gl · ≈8.9k LOC</p>
-<ul>
-<li>Runtime OpenGL function loading via a host-supplied <code>GetProcAddress</code> callback — no windowing, no context creation.</li>
-<li>Type-safe <code>enum class</code> wrappers for all OpenGL constants (buffer targets, shader types, texture formats, etc.).</li>
-<li>Thin inline-style wrapper functions in the <code>metagl</code> namespace; foundation layer consumed by easy-gl and the broader CNA rendering stack.</li>
-</ul>
-<div class="project-actions"><a href="https://github.com/openeggbert/meta-gl" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://metagl.openeggbert.com" rel="noreferrer" target="_blank">metagl.openeggbert.com</a></div>
-</div>
-</article>
-<article class="project-card" data-category="other">
-<div class="project-media">LEGACY<br/>C#</div>
-<div class="project-content">
-<h3>Mobile Eggbert Legacy</h3>
-<p class="project-role">Legacy C#/MonoGame preservation archive of Mobile Eggbert (Speedy Blupi)</p>
-<p class="project-meta">GitHub: <a href="https://github.com/openeggbert/mobile-eggbert-legacy" rel="noreferrer" target="_blank">github.com/openeggbert/mobile-eggbert-legacy</a> · Stack: C#, XNA 4.0, MonoGame, .NET</p>
-<ul>
-<li>Preserved C#/MonoGame stage of the Mobile Eggbert migration: ILSpy-decompiled Windows Phone XNA 4.0 sources.</li>
-<li>Related repositories merged via git subtree for historical preservation.</li>
-</ul>
-<div class="project-actions"><a href="https://github.com/openeggbert/mobile-eggbert-legacy" rel="noreferrer" target="_blank">Repository</a></div>
-</div>
-</article>
-<article class="project-card" data-category="other">
-<div class="project-media">LEXI<br/>CON</div>
-<div class="project-content">
-<h3>Lexicon</h3>
-<p class="project-role">Desktop knowledge dictionary for structured learning and technical
-                            notes</p>
-<p class="project-meta">GitHub: <a href="https://github.com/robertvokac/lexicon" rel="noreferrer" target="_blank">github.com/robertvokac/lexicon</a> · Website: <a href="https://lexicon.robertvokac.com" rel="noreferrer" target="_blank">lexicon.robertvokac.com</a> · Stack:
-                            C++23, Qt Widgets, SQLite · ≈2.8k LOC</p>
-<ul>
-<li>Local-first desktop tool for maps, terms, metadata, backlinks, and Markdown-based
-                                technical notes.
-                            </li>
-<li>Built around practical search, filtering, pagination, and structured learning
-                                workflows.
-                            </li>
-</ul>
-<div class="project-actions"><a href="https://github.com/robertvokac/lexicon" rel="noreferrer" target="_blank">Repository</a>
-<a href="https://lexicon.robertvokac.com" rel="noreferrer" target="_blank">lexicon.robertvokac.com</a></div>
-</div>
-</article>
-</div>
-<div class="project-list" style="margin-top: 34px;">
-<article class="project-card professional-card" data-category="professional">
-<div class="project-content">
-<div class="experience-tags"><span>Production software background</span><span>Prague · onsite or remote</span>
-</div>
-<h3>Production software experience</h3>
-<p class="project-meta">9 years of professional software development experience in long-lived production systems. Public portfolio is focused on current C++ direction: compatibility layers, cross-platform frameworks, and native platform work.</p>
-<ul>
-<li>Worked on long-lived production backend systems with focus on maintainability and system
-                                stability.
-                            </li>
-<li>Applied system design principles in large, evolving codebases.</li>
-<li>Designed and optimized database structures and data flows.</li>
-<li>Experience with real-world constraints, debugging, and production issues.</li>
-</ul>
-</div>
-</article>
-</div>
-<p style="margin-top:20px;color:#707784;font-size:0.9rem;text-align:center;">LOC measured with cloc (August 2026): C++ sources and headers (<code>.cpp</code>/<code>.hpp</code>/<code>.h</code>), <code>src/</code> and <code>include/</code> directories only, excluding tests, vendored, and third-party code.</p>
-</div>
-</section>
-</main>
-<footer class="footer" id="contact">
-<div class="container">
-<div class="footer-grid">
-<div class="footer-contact">
-<h3>Bc. Robert Vokáč</h3>
-<p>Prague · Czech Republic</p>
-<p>Contact: <a href="mailto:robertvokac@robertvokac.com">robertvokac [at] robertvokac.com</a> · <a href="https://github.com/robertvokac" rel="noreferrer" target="_blank">github.com/robertvokac</a> (primary) · <a href="https://github.com/openeggbert" rel="noreferrer" target="_blank">github.com/openeggbert</a>
-                    (secondary)</p>
-<p>LinkedIn: <a href="https://cz.linkedin.com/in/robert-vok%C3%A1%C4%8D-081170381/" rel="noreferrer" target="_blank">LinkedIn profile</a></p>
-</div>
-<div class="footer-actions">
-<a class="footer-pill" href="https://github.com/robertvokac" rel="noreferrer" target="_blank">GitHub</a>
-<a class="footer-pill" href="https://github.com/openeggbert" rel="noreferrer" target="_blank">OpenEggbert
-                    GitHub</a>
-<a class="footer-pill" href="mailto:robertvokac@robertvokac.com">Email</a>
-<a class="footer-pill" href="https://cz.linkedin.com/in/robert-vok%C3%A1%C4%8D-081170381/" rel="noreferrer" target="_blank">LinkedIn</a>
-<a class="footer-pill" download="" href="robert-vokac-cv-2026.pdf">CV</a>
-</div>
-</div>
-<div class="footer-gpg">
-<span><strong>GPG Key ID:</strong> <code>4096R/FB9CE8E20AADA55F</code></span>
-<span><strong>GPG Fingerprint:</strong> <code>255C 69CC 1D09 CA54 EF0C C9DF FB9C E8E2 0AAD A55F</code></span>
-</div>
-</div>
-</footer>
-<script>
-    const tabButtons = document.querySelectorAll('.tab-button');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-    tabButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-            const target = button.dataset.tab;
-            tabButtons.forEach((b) => b.classList.remove('active'));
-            tabPanels.forEach((panel) => panel.classList.remove('active'));
-            button.classList.add('active');
-            document.getElementById(target).classList.add('active');
-        });
-    });
-
-    const filterButtons = document.querySelectorAll('.filter-button');
-    const projectCards = document.querySelectorAll('.project-card[data-category]');
-    filterButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-            const filter = button.dataset.filter;
-            filterButtons.forEach((b) => b.classList.remove('active'));
-            button.classList.add('active');
-            projectCards.forEach((card) => {
-                if (filter === 'all') {
-                    card.hidden = false;
-                    return;
-                }
-                const categories = card.dataset.category.split(/\s+/);
-                card.hidden = !categories.includes(filter);
-            });
-        });
-    });
-</script>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Robert Vokáč</span>
+      <span>Prague, Czech Republic</span>
+    </div>
+  </footer>
 </body>
 </html>
