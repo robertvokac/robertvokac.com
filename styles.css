@@ -1,0 +1,13 @@
+* {
+    font-family: sans-serif;
+}
+nav, h1 {
+    text-align: center;
+}
+nav {
+    margin: 0;
+}
+body {
+    max-width:1200px;
+    margin:auto;
+}
